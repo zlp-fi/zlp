@@ -1,0 +1,28 @@
+{
+  "name": "ZLP — Zero-Fee Autonomous LP & Self-Repaying Loans",
+  "short_name": "ZLP",
+  "description": "0% protocol fee forever, 100% immutable autonomous concentrated LP vaults & Morpho Blue self-repaying credit on Base.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090B10",
+  "theme_color": "#090B10",
+  "icons": [
+    {
+      "src": "/zlp-favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

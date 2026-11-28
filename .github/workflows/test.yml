@@ -1,0 +1,52 @@
+name: CI
+
+permissions: {}
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  foundry:
+    name: Solidity Build & Unit/Invariant Tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Forge Build
+        run: forge build --sizes
+
+      - name: Offline Unit & Stateful Invariant Tests
+        run: forge test --match-contract "StrategyMath|FreevertSelfRepayInvariants" -vv
+
+  web:
+    name: Static Frontend Build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install & Build
+        working-directory: ./web
+        run: |
+          npm ci
+          npm run build

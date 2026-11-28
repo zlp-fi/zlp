@@ -1,0 +1,404 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #060911;
+    background-image:
+      radial-gradient(ellipse 70% 45% at 18% -6%, rgba(37, 99, 235, 0.22), transparent 62%),
+      radial-gradient(ellipse 55% 40% at 84% 0%, rgba(16, 185, 129, 0.14), transparent 58%),
+      radial-gradient(ellipse 40% 35% at 50% 100%, rgba(37, 99, 235, 0.10), transparent 65%),
+      linear-gradient(180deg, #060911 0%, #080D18 52%, #050810 100%);
+    min-height: 100vh;
+    color: #e2e8f0;
+  }
+}
+
+/* Precision faint engineering grid backdrop */
+.zlp-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Luminous Obsidian Glass Surface */
+.zlp-glass {
+  background: linear-gradient(160deg, rgba(16, 23, 41, 0.92) 0%, rgba(10, 15, 28, 0.94) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.13);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 20px 50px -24px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(18px);
+}
+
+.zlp-glass-subtle {
+  background: rgba(13, 19, 34, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.11);
+}
+
+/* Radar sweep & pulse micro-animations */
+@keyframes zlpRadarSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes zlpShieldPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.03);
+  }
+}
+
+.animate-zlp-radar {
+  animation: zlpRadarSpin 12s linear infinite;
+  transform-origin: center;
+}
+
+.animate-zlp-shield {
+  animation: zlpShieldPulse 3.4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* Custom glowing Cobalt-to-Emerald range sliders */
+input[type="range"].fv-slider,
+input[type="range"].zlp-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(51, 65, 85, 0.85);
+  outline: none;
+}
+
+input[type="range"].fv-slider::-webkit-slider-thumb,
+input[type="range"].zlp-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+  border: 2.5px solid #0b1120;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.45), 0 4px 14px rgba(16, 185, 129, 0.35);
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+input[type="range"].fv-slider::-webkit-slider-thumb:hover,
+input[type="range"].zlp-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.65), 0 6px 18px rgba(16, 185, 129, 0.5);
+}
+
+input[type="range"].fv-slider::-moz-range-thumb,
+input[type="range"].zlp-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+  border: 2.5px solid #0b1120;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.45), 0 4px 14px rgba(16, 185, 129, 0.35);
+  cursor: pointer;
+}
+
+/* =========================================================================
+   COHESIVE OBSIDIAN SURFACE HARMONIZATION (.zlp-obsidian)
+   Ensures all deep tabs, modals, charts, and v3 Legacy views share the exact
+   luminous obsidian dark-glass aesthetic with crisp AA/AAA contrast.
+   ========================================================================= */
+.zlp-obsidian .bg-white,
+.zlp-obsidian .bg-white\/95,
+.zlp-obsidian .bg-white\/90,
+.zlp-obsidian .bg-white\/85,
+.zlp-obsidian .bg-white\/80,
+.zlp-obsidian .bg-white\/70 {
+  background-color: rgba(13, 19, 34, 0.92) !important;
+  backdrop-filter: blur(14px);
+}
+
+.zlp-obsidian .bg-slate-50,
+.zlp-obsidian .bg-slate-50\/90,
+.zlp-obsidian .bg-slate-50\/80,
+.zlp-obsidian .bg-slate-50\/75,
+.zlp-obsidian .bg-slate-50\/70,
+.zlp-obsidian .bg-slate-50\/60 {
+  background-color: rgba(18, 27, 47, 0.86) !important;
+}
+
+.zlp-obsidian .bg-slate-100,
+.zlp-obsidian .bg-slate-100\/90,
+.zlp-obsidian .bg-slate-100\/80 {
+  background-color: rgba(24, 35, 59, 0.9) !important;
+}
+
+.zlp-obsidian .bg-slate-200,
+.zlp-obsidian .bg-slate-200\/90,
+.zlp-obsidian .bg-slate-200\/80 {
+  background-color: rgba(30, 41, 59, 0.92) !important;
+}
+
+/* Subtle dark-glass tinted surfaces for cobalt / teal / emerald / amber / rose / sky / indigo */
+.zlp-obsidian .bg-cobalt-50,
+.zlp-obsidian .bg-cobalt-50\/90,
+.zlp-obsidian .bg-cobalt-50\/80,
+.zlp-obsidian .bg-cobalt-50\/75,
+.zlp-obsidian .bg-cobalt-50\/70,
+.zlp-obsidian .bg-cobalt-50\/60,
+.zlp-obsidian .bg-cobalt-50\/50,
+.zlp-obsidian .bg-cobalt-50\/40,
+.zlp-obsidian .bg-sky-50,
+.zlp-obsidian .bg-sky-50\/70,
+.zlp-obsidian .bg-sky-50\/50,
+.zlp-obsidian .bg-sky-50\/40,
+.zlp-obsidian .bg-indigo-50 {
+  background-color: rgba(37, 99, 235, 0.15) !important;
+}
+
+.zlp-obsidian .bg-cobalt-100,
+.zlp-obsidian .bg-sky-100 {
+  background-color: rgba(37, 99, 235, 0.24) !important;
+}
+
+.zlp-obsidian .bg-teal-50,
+.zlp-obsidian .bg-teal-50\/75,
+.zlp-obsidian .bg-teal-50\/70,
+.zlp-obsidian .bg-teal-50\/60,
+.zlp-obsidian .bg-teal-50\/50,
+.zlp-obsidian .bg-teal-50\/40,
+.zlp-obsidian .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.15) !important;
+}
+
+.zlp-obsidian .bg-teal-100,
+.zlp-obsidian .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.24) !important;
+}
+
+.zlp-obsidian .bg-amber-50,
+.zlp-obsidian .bg-amber-50\/80,
+.zlp-obsidian .bg-amber-50\/75,
+.zlp-obsidian .bg-amber-50\/60,
+.zlp-obsidian .bg-amber-50\/50 {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+}
+
+.zlp-obsidian .bg-amber-100,
+.zlp-obsidian .bg-amber-100\/90,
+.zlp-obsidian .bg-amber-200,
+.zlp-obsidian .bg-amber-200\/80,
+.zlp-obsidian .bg-amber-200\/70 {
+  background-color: rgba(245, 158, 11, 0.24) !important;
+}
+
+.zlp-obsidian .bg-rose-50 {
+  background-color: rgba(244, 63, 94, 0.14) !important;
+}
+
+.zlp-obsidian .bg-rose-100 {
+  background-color: rgba(244, 63, 94, 0.24) !important;
+}
+
+/* Soft gradient overrides on light cards */
+.zlp-obsidian .from-slate-50\/60,
+.zlp-obsidian .from-cobalt-50,
+.zlp-obsidian .from-cobalt-50\/70,
+.zlp-obsidian .from-amber-50 {
+  --tw-gradient-from: rgba(18, 28, 52, 0.92) var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgba(18, 28, 52, 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+.zlp-obsidian .via-white,
+.zlp-obsidian .via-sky-50\/70,
+.zlp-obsidian .via-amber-50\/60 {
+  --tw-gradient-via: rgba(13, 21, 39, 0.92) var(--tw-gradient-via-position) !important;
+}
+
+.zlp-obsidian .to-white,
+.zlp-obsidian .to-teal-50\/50,
+.zlp-obsidian .to-amber-50\/50 {
+  --tw-gradient-to: rgba(11, 17, 32, 0.95) var(--tw-gradient-to-position) !important;
+}
+
+/* Hairline luminous borders */
+.zlp-obsidian .border-slate-100,
+.zlp-obsidian .border-slate-200,
+.zlp-obsidian .border-slate-200\/90,
+.zlp-obsidian .border-slate-200\/85,
+.zlp-obsidian .border-slate-200\/80,
+.zlp-obsidian .border-slate-200\/70,
+.zlp-obsidian .border-slate-300 {
+  border-color: rgba(148, 163, 184, 0.14) !important;
+}
+
+.zlp-obsidian .border-cobalt-200,
+.zlp-obsidian .border-cobalt-200\/90,
+.zlp-obsidian .border-cobalt-200\/80,
+.zlp-obsidian .border-cobalt-300 {
+  border-color: rgba(59, 130, 246, 0.34) !important;
+}
+
+.zlp-obsidian .border-teal-200,
+.zlp-obsidian .border-teal-200\/90,
+.zlp-obsidian .border-teal-200\/80,
+.zlp-obsidian .border-teal-300 {
+  border-color: rgba(16, 185, 129, 0.34) !important;
+}
+
+.zlp-obsidian .border-amber-200,
+.zlp-obsidian .border-amber-200\/90,
+.zlp-obsidian .border-amber-300 {
+  border-color: rgba(245, 158, 11, 0.36) !important;
+}
+
+.zlp-obsidian .border-rose-200 {
+  border-color: rgba(244, 63, 94, 0.36) !important;
+}
+
+/* High-contrast typography mapping on Obsidian surfaces */
+.zlp-obsidian .text-slate-950,
+.zlp-obsidian .text-slate-900 {
+  color: #f8fafc !important;
+}
+
+.zlp-obsidian .text-slate-800 {
+  color: #e2e8f0 !important;
+}
+
+.zlp-obsidian .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+.zlp-obsidian .text-slate-600 {
+  color: #94a3b8 !important;
+}
+
+.zlp-obsidian .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+.zlp-obsidian .text-cobalt-900,
+.zlp-obsidian .text-cobalt-800,
+.zlp-obsidian .text-cobalt-700 {
+  color: #93c5fd !important;
+}
+
+.zlp-obsidian .text-\[\#0052FF\] {
+  color: #60a5fa !important;
+}
+
+.zlp-obsidian .text-teal-900,
+.zlp-obsidian .text-teal-800,
+.zlp-obsidian .text-teal-700,
+.zlp-obsidian .text-emerald-700 {
+  color: #34d399 !important;
+}
+
+.zlp-obsidian .text-amber-950,
+.zlp-obsidian .text-amber-900,
+.zlp-obsidian .text-amber-800,
+.zlp-obsidian .text-amber-800\/80,
+.zlp-obsidian .text-amber-700 {
+  color: #fbbf24 !important;
+}
+
+.zlp-obsidian .text-rose-900,
+.zlp-obsidian .text-rose-700,
+.zlp-obsidian .text-rose-600 {
+  color: #fb7185 !important;
+}
+
+.zlp-obsidian .text-sky-700,
+.zlp-obsidian .text-sky-800,
+.zlp-obsidian .text-sky-900 {
+  color: #7dd3fc !important;
+}
+
+.zlp-obsidian .text-indigo-700,
+.zlp-obsidian .text-indigo-800 {
+  color: #a5b4fc !important;
+}
+
+/* Preserve bright white text inside solid blue/emerald primary CTA buttons */
+.zlp-obsidian .bg-\[\#0052FF\] .text-white,
+.zlp-obsidian button.bg-\[\#0052FF\],
+.zlp-obsidian a.bg-\[\#0052FF\],
+.zlp-obsidian button.bg-teal-600,
+.zlp-obsidian button.bg-emerald-600,
+.zlp-obsidian .bg-slate-900 {
+  color: #ffffff !important;
+}
+
+.zlp-obsidian .shadow-card {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 22px 48px -24px rgba(0, 0, 0, 0.8) !important;
+}
+
+/* Subtle hover brightening */
+.zlp-obsidian .hover\:bg-white:hover,
+.zlp-obsidian .hover\:bg-white\/70:hover,
+.zlp-obsidian .hover\:bg-slate-50:hover,
+.zlp-obsidian .hover\:bg-slate-50\/70:hover {
+  background-color: rgba(30, 41, 69, 0.92) !important;
+}
+
+.zlp-obsidian .hover\:bg-cobalt-50:hover {
+  background-color: rgba(37, 99, 235, 0.24) !important;
+}
+
+.zlp-obsidian .hover\:bg-teal-50:hover,
+.zlp-obsidian .hover\:bg-teal-100:hover {
+  background-color: rgba(16, 185, 129, 0.28) !important;
+}
+
+.zlp-obsidian .hover\:bg-amber-100:hover {
+  background-color: rgba(245, 158, 11, 0.28) !important;
+}
+
+.zlp-obsidian .hover\:text-slate-950:hover,
+.zlp-obsidian .hover\:text-slate-900:hover {
+  color: #ffffff !important;
+}
+
+/* Keep SVG gridlines delicate on dark charts */
+.zlp-obsidian svg line[stroke="#e2e8f0"] {
+  stroke: rgba(148, 163, 184, 0.14) !important;
+}
+
+/* Smooth dark scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #060911;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}

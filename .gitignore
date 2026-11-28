@@ -1,0 +1,36 @@
+# Foundry
+out/
+cache/
+broadcast/
+
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+!.env.gcp.example
+keeper/.env
+*.pass
+*.pem
+*.key
+
+# Node & Frontend
+node_modules/
+keeper/node_modules/
+web/node_modules/
+web/dist/
+web/zlp-fi-dist.zip
+*.tsbuildinfo
+deployments/local-fork-8453.json
+
+# Archives, Logs & Local Caches
+.DS_Store
+Thumbs.db
+*.log
+*.zip
+*.tar.gz
+scratch/
+keeper/.rotation-guard*.json
+keeper/.rotation-state*.json*
+keeper/.selfrepay-*.json*
+keeper/gcp/*.tar.gz
+AUDIT_PACKET*.md

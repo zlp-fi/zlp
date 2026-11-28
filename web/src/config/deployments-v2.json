@@ -1,0 +1,21 @@
+{
+  "btcUsdcAuto": "0xe41a80A958a1AC01B047DE0288C4eB1F107eD6cd",
+  "btcUsdcCl50Auto": "0xb1337890c2ed18717DbDd8A1a19dEC871834A09f",
+  "btcUsdcCl50Core": "0x50319E28CD686DB482F96D78c7d8B2b723081871",
+  "btcUsdcCore": "0x025A4b658fDFe7D28cE6ead2A7723fC4Ac03dF7E",
+  "chainId": 8453,
+  "defaultMode": "base-mainnet",
+  "deployBlock": 58347599,
+  "ethBtcAuto": "0x5a50bE0EA69B736d8f94069afD9c22429620e2A8",
+  "ethBtcCore": "0x3bD502638D258f6DC81Fea139BC694D3D61EB41A",
+  "ethUsdcAuto": "0x76A57dD51Df0AC583e63206Aff12A7eF5cdc226C",
+  "ethUsdcCl50Auto": "0x0f512eba767fA2b7B231961723710df223EbDa43",
+  "ethUsdcCl50Core": "0x79034926ba606aa76b7bA127ab304417520e7D09",
+  "ethUsdcCore": "0xfFa270CCFE5Dcd4BB3497Bb46B5112d7118d801B",
+  "factory": "0x88bBCF3c56A56a5E247169faE10F9acd2D0F6c07",
+  "lens": "0xb8Ebb97353e01A3b1b7f31f9aCd2079ef095E4dB",
+  "metaDeployBlock": 58349697,
+  "protocolVersion": "v2",
+  "router": "0xa3BA50Bd9E318EBaBaD199fbD16c0FAa48e31Ec9",
+  "usdcMetaVault": "0x473fac20a5dbab6EB0FA79D676F936709C73d9Ec"
+}

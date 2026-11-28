@@ -1,0 +1,14 @@
+{
+  "name": "zlp-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "quote:permaweb": "node scripts/deploy-permaweb.mjs --dry-run",
+    "deploy:permaweb": "node scripts/deploy-permaweb.mjs"
+  },
+  "devDependencies": {
+    "@irys/upload": "^0.0.15",
+    "@irys/upload-ethereum": "^0.0.16"
+  }
+}

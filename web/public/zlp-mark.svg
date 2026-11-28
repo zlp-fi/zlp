@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="ZLP Emblem">
+  <defs>
+    <linearGradient id="zlp-mark-grad" x1="36" y1="92" x2="92" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="48%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+    <mask id="zlp-mark-cut">
+      <rect width="128" height="128" fill="#ffffff" />
+      <path d="M 41 91 L 87 37" stroke="#000000" stroke-width="19" stroke-linecap="butt" />
+    </mask>
+  </defs>
+
+  <path d="M 46 25 H 95 L 85 38 H 36 Z" fill="#F8FAFC" />
+  <path d="M 43 90 H 92 L 82 103 H 33 Z" fill="#F8FAFC" />
+  <path
+    d="M 48 77 C 35 82 24 75 24 64 C 24 52 34 45 45 46 C 54 47 60 55 64 64 C 68 73 74 81 83 82 C 94 83 104 76 104 64 C 104 53 93 46 80 51"
+    fill="none"
+    stroke="#F8FAFC"
+    stroke-width="11.5"
+    stroke-linecap="round"
+    mask="url(#zlp-mark-cut)"
+  />
+  <path d="M 42 87 L 78 41 L 90 41 L 54 87 Z" fill="url(#zlp-mark-grad)" />
+</svg>

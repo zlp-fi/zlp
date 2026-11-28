@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZLP (zlp.fi) — Self-Repaying Loan &amp; Leverage Loop Calculator</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .pill-btn[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+  <div class="max-w-[1320px] mx-auto px-4 py-4 space-y-4">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 text-xs font-semibold rounded bg-[var(--primary)] text-[var(--primary-foreground)] mono">ZLP LOAN CALCULATOR</span>
+          <span class="px-2 py-0.5 text-xs rounded bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)] mono">0% Protocol Fee · 0%-Fee Morpho Flash Loans</span>
+        </div>
+        <h1 class="text-lg font-bold text-[var(--foreground)]">Self-Repaying Loan Payoff &amp; Leveraged Loop Calculator</h1>
+        <p class="text-xs text-[var(--muted-foreground)]">Model estimated debt paydown timeline, net carry spread, leveraged APY, and exact collateral drop buffer to Soft Pre-Liquidation &amp; Morpho LLTV. Deterministic illustrative projection—rates vary on-chain.</p>
+      </div>
+      <button id="btn-export" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">Export 2x PNG Card</button>
+    </header>
+
+    <!-- Market + Strategy Selectors -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-[var(--muted-foreground)]">Morpho Market:</span>
+        <button class="pill-btn mkt-pill px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]" data-mkt="usdc" data-active="true">zlpUSDC / USDC (77% LLTV)</button>
+        <button class="pill-btn mkt-pill px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]" data-mkt="eb_usdc" data-active="false">zlpETHBTC / USDC (77% LLTV)</button>
+        <button class="pill-btn mkt-pill px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]" data-mkt="eb_weth" data-active="false">zlpETHBTC / WETH (86% LLTV)</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-semibold text-[var(--muted-foreground)]">Structure:</span>
+        <button class="pill-btn mode-pill px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]" data-mode="standard" data-active="true">Standard Self-Repay</button>
+        <button class="pill-btn mode-pill px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]" data-mode="loop" data-active="false">1-Click Leveraged Loop</button>
+      </div>
+    </div>
+
+    <!-- Main 2-Col Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- Left Controls (5 cols) -->
+      <aside class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)] pb-2 border-b border-[var(--card-border)]">Position Inputs</h2>
+
+        <div class="space-y-3.5 text-xs">
+          <div>
+            <div class="flex justify-between mb-1">
+              <label for="in-dep" class="text-[var(--muted-foreground)]">Your Out-of-Pocket Deposit</label>
+              <span id="val-dep" class="mono font-semibold text-[var(--foreground)]">$25,000</span>
+            </div>
+            <input id="in-dep" type="range" min="1000" max="500000" step="1000" value="25000" class="w-full accent-[var(--primary)]" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <label for="in-ltv" class="text-[var(--muted-foreground)]">Starting Borrow LTV (Max: <span id="max-ltv-txt">70%</span>)</label>
+              <span id="val-ltv" class="mono font-semibold text-[var(--foreground)]">50%</span>
+            </div>
+            <input id="in-ltv" type="range" min="10" max="70" step="1" value="50" class="w-full accent-[var(--primary)]" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <label for="in-vault-apr" class="text-[var(--muted-foreground)]">Assumed Net-of-LVR Vault APR</label>
+              <span id="val-vault-apr" class="mono font-semibold text-[var(--success)]">28.0%</span>
+            </div>
+            <input id="in-vault-apr" type="range" min="2" max="100" step="1" value="28" class="w-full accent-[var(--primary)]" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <label for="in-bor-apr" class="text-[var(--muted-foreground)]">Morpho Borrow APR</label>
+              <span id="val-bor-apr" class="mono font-semibold text-[var(--warning)]">6.0%</span>
+            </div>
+            <input id="in-bor-apr" type="range" min="1" max="22" step="0.5" value="6" class="w-full accent-[var(--primary)]" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <label for="in-bunker-pct" class="text-[var(--muted-foreground)]">Estimated Time Sheltered in Idle Bunker</label>
+              <span id="val-bunker-pct" class="mono font-semibold text-[var(--muted-foreground)]">15%</span>
+            </div>
+            <input id="in-bunker-pct" type="range" min="0" max="60" step="5" value="15" class="w-full accent-[var(--primary)]" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-2 border-t border-[var(--card-border)]">
+            <div>
+              <label for="sel-repay" class="block text-[var(--muted-foreground)] mb-1">Auto-Repay Mode</label>
+              <select id="sel-repay" class="w-full px-2 py-1.5 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] mono text-xs">
+                <option value="principal" selected>Principal-Protected</option>
+                <option value="turbo2">Turbo Sweep (2%/wk)</option>
+                <option value="turbo4">Turbo Sweep (4%/wk)</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <label for="in-preliq" class="text-[var(--muted-foreground)]">Pre-Liq Trigger</label>
+                <span id="val-preliq" class="mono font-semibold text-[var(--foreground)]">70%</span>
+              </div>
+              <input id="in-preliq" type="range" min="50" max="73" step="1" value="70" class="w-full accent-[var(--primary)]" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Position Anatomy Breakdown -->
+        <div class="pt-3 border-t border-[var(--card-border)] space-y-1.5 text-xs">
+          <h3 class="font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Day-1 Position Anatomy</h3>
+          <div id="anatomy-rows" class="space-y-1 mono"></div>
+        </div>
+      </aside>
+
+      <!-- Right KPIs & Chart (7 cols) -->
+      <div class="lg:col-span-7 space-y-4">
+
+        <!-- Top KPI Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">Est. Time to Debt-Free</div>
+            <div id="kpi-payoff" class="text-lg font-bold mono text-[var(--success)] mt-0.5">—</div>
+            <div id="kpi-payoff-sub" class="text-xs mono text-[var(--muted-foreground)]">—</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">Effective Net ROE</div>
+            <div id="kpi-roe" class="text-lg font-bold mono text-[var(--primary)] mt-0.5">—</div>
+            <div id="kpi-lev" class="text-xs mono text-[var(--muted-foreground)]">—</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">Buffer to Pre-Liq Shield</div>
+            <div id="kpi-buf-pre" class="text-lg font-bold mono text-[var(--warning)] mt-0.5">—</div>
+            <div id="kpi-buf-lltv" class="text-xs mono text-[var(--muted-foreground)]">—</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">12-Month Debt Trimmed</div>
+            <div id="kpi-yr1-repaid" class="text-lg font-bold mono text-[var(--foreground)] mt-0.5">—</div>
+            <div id="kpi-yr1-rem" class="text-xs mono text-[var(--muted-foreground)]">—</div>
+          </div>
+        </div>
+
+        <!-- Paydown Trajectory Chart -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-[var(--foreground)]">36-Month Trajectory: Collateral Value, Morpho Debt &amp; Net Equity</span>
+            <div class="flex items-center gap-3 mono">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-[var(--primary)] inline-block"></span>Collateral</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-[var(--success)] inline-block"></span>Net Equity</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-[var(--error)] inline-block"></span>Remaining Debt</span>
+            </div>
+          </div>
+          <canvas id="chart-payoff" class="w-full h-[270px] block"></canvas>
+        </div>
+
+        <!-- Carry Warning / Guidance Banner -->
+        <div id="carry-banner" class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3.5 text-xs leading-relaxed text-[var(--muted-foreground)]"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const MARKETS = {
+      usdc:    { label: 'zlpUSDC / USDC',   lltv: 0.77, maxInit: 0.70, maxPre: 0.73 },
+      eb_usdc: { label: 'zlpETHBTC / USDC', lltv: 0.77, maxInit: 0.70, maxPre: 0.73 },
+      eb_weth: { label: 'zlpETHBTC / WETH', lltv: 0.86, maxInit: 0.79, maxPre: 0.82 }
+    };
+
+    let activeMkt = 'usdc';
+    let activeMode = 'standard'; // 'standard' | 'loop'
+    let lastModel = null;
+
+    function fmtUsd(v) {
+      return '$' + Math.round(v).toLocaleString('en-US');
+    }
+
+    function computeModel() {
+      const m = MARKETS[activeMkt];
+      const HAIRCUT = 0.01;
+
+      const ltvEl = document.getElementById('in-ltv');
+      ltvEl.max = String(Math.round(m.maxInit * 100));
+      if (Number(ltvEl.value) > Number(ltvEl.max)) ltvEl.value = ltvEl.max;
+      document.getElementById('max-ltv-txt').textContent = ltvEl.max + '%';
+
+      const preEl = document.getElementById('in-preliq');
+      preEl.max = String(Math.round(m.maxPre * 100));
+      const minPre = Math.min(Number(preEl.max), Number(ltvEl.value) + 2);
+      preEl.min = String(minPre);
+      if (Number(preEl.value) < minPre) preEl.value = String(minPre);
+      if (Number(preEl.value) > Number(preEl.max)) preEl.value = preEl.max;
+
+      const userDep = Number(document.getElementById('in-dep').value);
+      const startLtv = Number(ltvEl.value) / 100;
+      const rawVaultApr = Number(document.getElementById('in-vault-apr').value) / 100;
+      const borrowApr = Number(document.getElementById('in-bor-apr').value) / 100;
+      const bunkerFrac = Number(document.getElementById('in-bunker-pct').value) / 100;
+      const repayMode = document.getElementById('sel-repay').value;
+      const preTrigger = Number(preEl.value) / 100;
+
+      document.getElementById('val-dep').textContent = fmtUsd(userDep);
+      document.getElementById('val-ltv').textContent = Math.round(startLtv * 100) + '%';
+      document.getElementById('val-vault-apr').textContent = (rawVaultApr * 100).toFixed(1) + '%';
+      document.getElementById('val-bor-apr').textContent = (borrowApr * 100).toFixed(1) + '%';
+      document.getElementById('val-bunker-pct').textContent = Math.round(bunkerFrac * 100) + '%';
+      document.getElementById('val-preliq').textContent = Math.round(preTrigger * 100) + '%';
+
+      // Effective annualized vault yield after accounting for Idle Bunker downtime
+      const effVaultApr = rawVaultApr * (1 - bunkerFrac);
+
+      // Standard Self-Repay vs 1-Click Leveraged Yield Loop
+      // Standard: collateral = userDep, borrowed cash = userDep * (1 - haircut) * startLtv (sent to user's wallet!)
+      // Loop: collateral = userDep + flashBorrow, where flashBorrow / (collateral * (1 - haircut)) = startLtv
+      //       => flashBorrow = userDep * L / (1 - L) with L = startLtv * (1 - haircut)
+      let startCol, startDebt, walletCashOut, leverage;
+      if (activeMode === 'standard') {
+        startCol = userDep;
+        startDebt = userDep * (1 - HAIRCUT) * startLtv;
+        walletCashOut = startDebt;
+        leverage = 1.0;
+      } else {
+        const L = startLtv * (1 - HAIRCUT);
+        startDebt = userDep * (L / (1 - L));
+        startCol = userDep + startDebt;
+        walletCashOut = 0;
+        leverage = startCol / userDep;
+      }
+
+      // Drop buffers (how much collateral can fall before conservative LTV hits Pre-Liq or Morpho LLTV)
+      const dropToPre = Math.max(0, 1 - (startLtv / preTrigger));
+      const dropToLltv = Math.max(0, 1 - (startLtv / m.lltv));
+
+      // Effective Day-1 ROE on user's out-of-pocket capital
+      const annualYieldUsd = startCol * effVaultApr;
+      const annualInterestUsd = startDebt * borrowApr;
+      const netCarryUsd = annualYieldUsd - annualInterestUsd;
+      const effRoePct = (netCarryUsd / userDep) * 100;
+
+      // Simulate 36 months (weekly steps = 156 weeks)
+      const WEEKS = 156;
+      let col = startCol;
+      let debt = startDebt;
+      const floor = startCol;
+      let paidOffWeek = null;
+      let repaidYr1 = 0;
+      let remDebtYr1 = startDebt;
+
+      const pts = [{ w: 0, col, debt, eq: Math.max(0, col - debt) }];
+
+      for (let w = 1; w <= WEEKS; w++) {
+        col *= (1 + effVaultApr / 52);
+        if (debt > 0) {
+          debt *= (1 + borrowApr / 52);
+          let trim = 0;
+          if (repayMode === 'principal') {
+            if (col > floor) {
+              trim = Math.min(debt, (col - floor) * 0.99);
+            }
+          } else {
+            const wkRate = repayMode === 'turbo2' ? 0.02 : 0.04;
+            // Turbo auto-pauses during bunker weeks (approximated smoothly by (1 - bunkerFrac))
+            trim = Math.min(debt, col * wkRate * (1 - bunkerFrac));
+          }
+          if (trim > 0) {
+            col = Math.max(0, col - trim / 0.995);
+            debt = Math.max(0, debt - trim);
+            if (w <= 52) repaidYr1 += trim;
+          }
+          if (debt <= 1) {
+            debt = 0;
+            if (paidOffWeek === null) paidOffWeek = w;
+          }
+        }
+        if (w === 52) remDebtYr1 = debt;
+        pts.push({ w, col, debt, eq: Math.max(0, col - debt) });
+      }
+
+      // KPIs
+      const payoffEl = document.getElementById('kpi-payoff');
+      if (paidOffWeek !== null) {
+        const mo = (paidOffWeek / 4.333).toFixed(1);
+        payoffEl.textContent = `${mo} mos`;
+        payoffEl.style.color = 'var(--success)';
+        document.getElementById('kpi-payoff-sub').textContent = `~${paidOffWeek} wks (0% protocol fee)`;
+      } else if (debt < startDebt) {
+        payoffEl.textContent = '> 36 mos';
+        payoffEl.style.color = 'var(--warning)';
+        document.getElementById('kpi-payoff-sub').textContent = `Debt down ${Math.round((1 - debt / startDebt) * 100)}% by Mo 36`;
+      } else {
+        payoffEl.textContent = 'Neg Carry';
+        payoffEl.style.color = 'var(--error)';
+        document.getElementById('kpi-payoff-sub').textContent = 'Borrow APR exceeds vault yield';
+      }
+
+      const roeEl = document.getElementById('kpi-roe');
+      roeEl.textContent = `${effRoePct >= 0 ? '+' : ''}${effRoePct.toFixed(1)}%`;
+      roeEl.style.color = effRoePct >= 0 ? 'var(--primary)' : 'var(--error)';
+      document.getElementById('kpi-lev').textContent = activeMode === 'loop'
+        ? `${leverage.toFixed(2)}× Loop · Net ${fmtUsd(netCarryUsd)}/yr`
+        : `1.00× Base · Net ${fmtUsd(netCarryUsd)}/yr`;
+
+      document.getElementById('kpi-buf-pre').textContent = `−${(dropToPre * 100).toFixed(1)}%`;
+      document.getElementById('kpi-buf-lltv').textContent = `Hard LLTV at −${(dropToLltv * 100).toFixed(1)}% drop`;
+
+      document.getElementById('kpi-yr1-repaid').textContent = fmtUsd(repaidYr1);
+      document.getElementById('kpi-yr1-rem').textContent = `Rem Mo 12: ${fmtUsd(remDebtYr1)}`;
+
+      // Anatomy table
+      const rows = [
+        ['Total Vault Collateral', fmtUsd(startCol)],
+        ['Morpho Conservative Value (−1%)', fmtUsd(startCol * (1 - HAIRCUT))],
+        ['Initial Morpho Debt', fmtUsd(startDebt)],
+        [activeMode === 'loop' ? '0%-Fee Flash Borrow Used' : 'Borrowed Liquidity to Wallet', fmtUsd(activeMode === 'loop' ? startDebt : walletCashOut)],
+        ['Effective Vault APR (after Bunker)', `${(effVaultApr * 100).toFixed(1)}%`],
+        ['Day-1 Health Factor', `${(m.lltv / startLtv).toFixed(2)}×`]
+      ];
+      document.getElementById('anatomy-rows').innerHTML = rows.map(([k, v]) => `
+        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded px-2.5 py-1.5 flex items-center justify-between gap-2">
+          <span class="text-[var(--muted-foreground)]">${k}</span>
+          <span class="font-semibold text-[var(--foreground)]">${v}</span>
+        </div>
+      `).join('');
+
+      const banner = document.getElementById('carry-banner');
+      if (netCarryUsd <= 0) {
+        banner.innerHTML = `<span class="font-bold text-[var(--error)]">Negative Carry Warning:</span> Effective vault yield (${(effVaultApr*100).toFixed(1)}%) does not cover Morpho borrow interest (${(borrowApr*100).toFixed(1)}%) at ${Math.round(startLtv*100)}% LTV. Lower starting LTV or avoid looping until borrow rates drop below vault yield.`;
+      } else {
+        banner.innerHTML = `<span class="font-bold text-[var(--success)]">Positive Self-Repay Carry:</span> After accounting for ${Math.round(bunkerFrac*100)}% Idle Bunker shelter time and the 1.0% Morpho oracle haircut, this setup generates an estimated <span class="mono font-semibold text-[var(--foreground)]">+${fmtUsd(netCarryUsd)}/yr</span> net carry above borrow interest, with a <span class="mono font-semibold text-[var(--warning)]">−${(dropToPre*100).toFixed(1)}%</span> drop buffer before Soft Pre-Liquidation activates.`;
+      }
+
+      lastModel = { m, activeMode, userDep, startCol, startDebt, startLtv, effVaultApr, borrowApr, effRoePct, leverage, dropToPre, dropToLltv, paidOffWeek, pts };
+      drawChart();
+    }
+
+    function getColors() {
+      const cs = getComputedStyle(document.documentElement);
+      const get = (k, fb) => cs.getPropertyValue(k).trim() || fb;
+      return {
+        border: get('--card-border', '#1E293B'),
+        muted: get('--muted-foreground', '#94A3B8'),
+        fg: get('--foreground', '#F8FAFC'),
+        primary: get('--primary', '#3B82F6'),
+        success: get('--success', '#10B981'),
+        error: get('--error', '#EF4444')
+      };
+    }
+
+    function drawOnCtx(ctx, w, h, C, model) {
+      const { pts } = model;
+      const pad = { l: 64, r: 18, t: 16, b: 28 };
+      const cw = w - pad.l - pad.r;
+      const ch = h - pad.t - pad.b;
+
+      const maxV = Math.max(...pts.flatMap(p => [p.col, p.debt, p.eq])) * 1.08;
+      const xOf = i => pad.l + (i / (pts.length - 1)) * cw;
+      const yOf = v => pad.t + ch - (v / Math.max(1, maxV)) * ch;
+
+      ctx.strokeStyle = C.border;
+      ctx.lineWidth = 1;
+      ctx.font = '11px ui-monospace, monospace';
+      ctx.fillStyle = C.muted;
+      ctx.textAlign = 'right';
+      for (let g = 0; g <= 4; g++) {
+        const v = (maxV * g) / 4;
+        const y = yOf(v);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+        ctx.fillText('$' + Math.round(v / 1000) + 'k', pad.l - 6, y + 4);
+      }
+
+      ctx.textAlign = 'center';
+      [0, 6, 12, 18, 24, 30, 36].forEach(mo => {
+        const idx = Math.min(pts.length - 1, Math.round(mo * 4.333));
+        ctx.fillText('M' + mo, xOf(idx), h - 6);
+      });
+
+      const drawLine = (key, color, width) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          const x = xOf(i), y = yOf(p[key]);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+
+      drawLine('col', C.primary, 2.2);
+      drawLine('eq', C.success, 2.6);
+      drawLine('debt', C.error, 2.2);
+    }
+
+    function drawChart() {
+      if (!lastModel) return;
+      const canvas = document.getElementById('chart-payoff');
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      drawOnCtx(ctx, rect.width, rect.height, getColors(), lastModel);
+    }
+
+    document.getElementById('btn-export').addEventListener('click', () => {
+      if (!lastModel) return;
+      const W = 1200, H = 640;
+      const c = document.createElement('canvas');
+      c.width = W * 2; c.height = H * 2;
+      const ctx = c.getContext('2d');
+      ctx.scale(2, 2);
+      const dark = { bg: '#090B10', border: '#1E293B', fg: '#F8FAFC', muted: '#94A3B8', primary: '#3B82F6', success: '#10B981', error: '#EF4444' };
+      ctx.fillStyle = dark.bg; ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = dark.fg;
+      ctx.font = 'bold 26px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(`ZLP (zlp.fi) — ${lastModel.activeMode === 'loop' ? '1-Click Leveraged Loop' : 'Self-Repaying Loan'} Projection`, 40, 48);
+
+      ctx.fillStyle = dark.muted;
+      ctx.font = '15px ui-monospace, monospace';
+      const payoffStr = lastModel.paidOffWeek ? `${(lastModel.paidOffWeek/4.333).toFixed(1)} months to $0 debt` : '>36 months';
+      ctx.fillText(`${lastModel.m.label} (${Math.round(lastModel.m.lltv*100)}% LLTV)  |  Deposit ${fmtUsd(lastModel.userDep)}  |  Start LTV ${Math.round(lastModel.startLtv*100)}%  |  ${payoffStr}`, 40, 76);
+
+      ctx.fillStyle = dark.success;
+      ctx.font = 'bold 15px ui-monospace, monospace';
+      ctx.fillText(`Eff. Net ROE: ${lastModel.effRoePct >= 0 ? '+' : ''}${lastModel.effRoePct.toFixed(1)}%   |   Drop Buffer to Pre-Liq: −${(lastModel.dropToPre*100).toFixed(1)}%   |   Drop Buffer to Hard LLTV: −${(lastModel.dropToLltv*100).toFixed(1)}%`, 40, 106);
+
+      ctx.save();
+      ctx.translate(20, 130);
+      drawOnCtx(ctx, W - 40, 450, dark, lastModel);
+      ctx.restore();
+
+      ctx.fillStyle = dark.muted;
+      ctx.font = '12px ui-monospace, monospace';
+      ctx.fillText('Illustrative deterministic model — live Slipstream APR and Morpho borrow rates fluctuate on-chain. 0% protocol fee forever · zlp.fi', 40, H - 20);
+
+      const a = document.createElement('a');
+      a.href = c.toDataURL('image/png');
+      a.download = `zlp-loan-projection-${activeMkt}-${activeMode}-2x.png`;
+      a.click();
+    });
+
+    document.querySelectorAll('.mkt-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeMkt = btn.dataset.mkt;
+        document.querySelectorAll('.mkt-pill').forEach(b => b.dataset.active = b === btn ? 'true' : 'false');
+        computeModel();
+      });
+    });
+    document.querySelectorAll('.mode-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeMode = btn.dataset.mode;
+        document.querySelectorAll('.mode-pill').forEach(b => b.dataset.active = b === btn ? 'true' : 'false');
+        computeModel();
+      });
+    });
+    ['in-dep','in-ltv','in-vault-apr','in-bor-apr','in-bunker-pct','sel-repay','in-preliq'].forEach(id => {
+      document.getElementById(id).addEventListener('input', computeModel);
+      document.getElementById(id).addEventListener('change', computeModel);
+    });
+    window.addEventListener('resize', drawChart);
+    window.addEventListener('themechange', drawChart);
+    computeModel();
+  </script>
+</body>
+</html>
